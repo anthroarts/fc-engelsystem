@@ -1,0 +1,106 @@
+# Keeps `main` an exact mirror of engelsystem/engelsystem and proposes the new upstream
+# commits to `fc/main` (Further Confusion's branch) through a pull request.
+#
+# Branches:
+#   main              - mirror of upstream. Only this workflow's deploy key may update it
+#                       (ruleset "mirror-main"). Never commit or open PRs against it.
+#   fc/sync-upstream  - working branch for the merge. The workflow points it at the new
+#                       `main`; resolve any conflicts here, never on `main`.
+#   fc/main           - our default branch with the FC modifications; deploys from here.
+#
+# Resolving conflicts: either use "Resolve conflicts" on the PR in the GitHub UI (this
+# commits to fc/sync-upstream), or locally:
+#   git fetch origin && git switch fc/sync-upstream && git merge origin/fc/main
+#   # fix conflicts, commit, then: git push origin fc/sync-upstream
+# While fc/sync-upstream carries such commits and is not merged yet, the workflow leaves
+# it alone; the newer upstream commits are proposed on the next run after the merge.
+#
+# Requires the MIRROR_DEPLOY_KEY secret: the private half of a write deploy key, which
+# is the bypass actor of the "mirror-main" ruleset.
+
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: "23 7 * * 1" # Mondays 07:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_URL: https://github.com/engelsystem/engelsystem.git
+  MIRROR_BRANCH: main
+  SYNC_BRANCH: fc/sync-upstream
+  TARGET_BRANCH: fc/main
+
+jobs:
+  sync:
+    name: Mirror upstream and propose merge
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout mirror branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.MIRROR_BRANCH }}
+          fetch-depth: 0
+          ssh-key: ${{ secrets.MIRROR_DEPLOY_KEY }}
+
+      - name: Fast-forward mirror to upstream
+        run: |
+          git remote add upstream "$UPSTREAM_URL"
+          git fetch --no-tags upstream main
+          if ! git merge --ff-only upstream/main; then
+            echo "::error::$MIRROR_BRANCH has diverged from upstream and cannot be fast-forwarded. Someone committed to the mirror or upstream rewrote history; fix by hand."
+            exit 1
+          fi
+          git push origin "HEAD:refs/heads/$MIRROR_BRANCH"
+
+      - name: Update sync branch
+        id: sync
+        run: |
+          git fetch --no-tags origin "$TARGET_BRANCH"
+          mirror=$(git rev-parse HEAD)
+
+          if git merge-base --is-ancestor "$mirror" "origin/$TARGET_BRANCH"; then
+            echo "$TARGET_BRANCH already contains $MIRROR_BRANCH; nothing to propose."
+            echo "pending=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "pending=true" >> "$GITHUB_OUTPUT"
+
+          if git fetch --no-tags origin "$SYNC_BRANCH" 2>/dev/null; then
+            sync=$(git rev-parse FETCH_HEAD)
+            if git merge-base --is-ancestor "$sync" "$mirror" || git merge-base --is-ancestor "$sync" "origin/$TARGET_BRANCH"; then
+              # Untouched or already merged: moving it loses nothing.
+              git push --force origin "$mirror:refs/heads/$SYNC_BRANCH"
+            else
+              echo "::notice::$SYNC_BRANCH has unmerged conflict resolution commits; leaving it as is. Merge its PR, then rerun to pick up newer upstream commits."
+            fi
+          else
+            git push origin "$mirror:refs/heads/$SYNC_BRANCH"
+          fi
+
+      - name: Open pull request
+        if: steps.sync.outputs.pending == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          existing=$(gh pr list --head "$SYNC_BRANCH" --base "$TARGET_BRANCH" --state open --json url --jq '.[0].url')
+          if [ -n "$existing" ]; then
+            echo "Pull request already open: $existing"
+            exit 0
+          fi
+          gh pr create --head "$SYNC_BRANCH" --base "$TARGET_BRANCH" \
+            --title "Merge upstream engelsystem into $TARGET_BRANCH" \
+            --body "Automated by the **Sync upstream** workflow: \`$MIRROR_BRANCH\` now mirrors [engelsystem/engelsystem](https://github.com/engelsystem/engelsystem) and has commits that \`$TARGET_BRANCH\` lacks.
+
+          Merge with a **merge commit** (not squash or rebase), so later syncs share history with upstream.
+
+          If there are conflicts, resolve them on \`$SYNC_BRANCH\` (GitHub's *Resolve conflicts* button or locally); never on \`$MIRROR_BRANCH\`. See \`.github/workflows/sync-upstream.yml\` for details."
