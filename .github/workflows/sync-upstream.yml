@@ -92,16 +92,26 @@ jobs:
         if: steps.sync.outputs.pending == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+        # Plain REST calls with an explicit repository path instead of `gh pr list/create`,
+        # so nothing depends on gh's base-repository resolution in this fork. The `head`
+        # query filter returns nothing in this fork, so open PRs are matched client-side.
         run: |
-          existing=$(gh pr list --head "$SYNC_BRANCH" --base "$TARGET_BRANCH" --state open --json url --jq '.[0].url')
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=$TARGET_BRANCH" \
+            --jq '.[] | select(.head.ref == env.SYNC_BRANCH and .head.repo.full_name == env.GITHUB_REPOSITORY) | .html_url' | head -n 1)
           if [ -n "$existing" ]; then
             echo "Pull request already open: $existing"
             exit 0
           fi
-          gh pr create --head "$SYNC_BRANCH" --base "$TARGET_BRANCH" \
-            --title "Merge upstream engelsystem into $TARGET_BRANCH" \
-            --body "Automated by the **Sync upstream** workflow: \`$MIRROR_BRANCH\` now mirrors [engelsystem/engelsystem](https://github.com/engelsystem/engelsystem) and has commits that \`$TARGET_BRANCH\` lacks.
+
+          body="Automated by the **Sync upstream** workflow: \`$MIRROR_BRANCH\` now mirrors [engelsystem/engelsystem](https://github.com/engelsystem/engelsystem) and has commits that \`$TARGET_BRANCH\` lacks.
 
           Merge with a **merge commit** (not squash or rebase), so later syncs share history with upstream.
 
-          If there are conflicts, resolve them on \`$SYNC_BRANCH\` (GitHub's *Resolve conflicts* button or locally); never on \`$MIRROR_BRANCH\`. See \`.github/workflows/sync-upstream.yml\` for details."
+          If there are conflicts, resolve them on \`$SYNC_BRANCH\` (GitHub's *Resolve conflicts* button or locally); never on \`$MIRROR_BRANCH\`. See \`README_fc.md\` for the step-by-step guide."
+
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pulls" \
+            -f title="Merge upstream engelsystem into $TARGET_BRANCH" \
+            -f head="$SYNC_BRANCH" \
+            -f base="$TARGET_BRANCH" \
+            -f body="$body" \
+            --jq '"Opened " + .html_url'
