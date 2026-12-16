@@ -1,5 +1,6 @@
 # Keeps `main` an exact mirror of engelsystem/engelsystem and proposes the new upstream
 # commits to `fc/main` (Further Confusion's branch) through a pull request.
+# Step-by-step guide for maintainers: README_fc.md
 #
 # Branches:
 #   main              - mirror of upstream. Only this workflow's deploy key may update it
