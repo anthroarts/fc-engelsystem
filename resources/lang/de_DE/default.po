@@ -103,10 +103,15 @@ msgstr "Version: _%s_"
 
 msgid "credits.credit"
 msgstr ""
-"Das ursprüngliche Engelsystem wurde entwickelt von [cookie](https://github."
-"com/cookieBerlin/engelsystem). Danach wurde es von [msquare](https://"
-"notrademark.de) (Maintainer) und [MyIgel](https://myigel.name) völlig "
-"überarbeitet und verbessert."
+"Das ursprüngliche Engelsystem wurde von "
+"[cookie](https://github.com/cookieBerlin/engelsystem) "
+"entwickelt. Danach wurde es von "
+"[msquare](https://notrademark.de)"
+", "
+"[MyIgel](https://myigel.name)"
+" und "
+"[Xu](https://chaos.social/@xu)"
+" komplett überarbeitet und verbessert."
 
 msgid "credits.contributors"
 msgstr ""
@@ -550,6 +555,12 @@ msgstr "Reservierte Goodies"
 
 msgid "Arrive angels"
 msgstr "Ankommende Engel"
+
+msgid "You can search for angels above."
+msgstr "Du kannst oben nach Engeln suchen."
+
+msgid "Show all"
+msgstr "Alle anzeigen"
 
 msgid "Reset done. Angel has not arrived."
 msgstr "Zurückgesetzt. Engel ist nicht angekommen."
@@ -1925,6 +1936,9 @@ msgstr "Angekommen"
 msgid "user.arrive"
 msgstr "Ankommen"
 
+msgid "user.email_unconfirmed"
+msgstr "E-Mail Adresse unbestätigt"
+
 msgid "user.got_goodie"
 msgstr "Goodie bekommen"
 
@@ -2139,6 +2153,9 @@ msgstr "Start"
 
 msgid "shifts.end"
 msgstr "Ende"
+
+msgid "shifts.search.tooltip"
+msgstr "Hebe Schichten, welche den Suchbegriff enthalten, hervor."
 
 msgid "user.info"
 msgstr "Benutzer Info"

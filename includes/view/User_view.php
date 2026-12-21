@@ -140,7 +140,6 @@ EOT;
             ? $user->personalData->planned_departure_date->format(__('general.date')) : '';
         $u['last_login_at'] = $user->last_login_at ? $user->last_login_at->format(__('general.datetime')) : '';
         $u['actions'] = table_buttons([
-            $auth->user()->getHighestGroup()->id >= $user->getHighestGroup()?->id ?
             button(
                 url(
                     '/admin-user',
@@ -150,7 +149,7 @@ EOT;
                 'btn-sm',
                 '',
                 __('form.edit')
-            ) : '',
+            ),
         ]);
         $usersList[] = $u;
     }
@@ -753,8 +752,6 @@ function User_view(
     $iCalUrl = url('/ical', ['key' => $user_source->api_key]);
 
     $self_worklog = config('enable_self_worklog') || !$its_me;
-    $canEditUser = $admin_user_privilege
-        && $auth->user()->getHighestGroup()->id >= $user_source->getHighestGroup()?->id;
 
     return page_with_title(
         implode(' ', event(new DataEvent('user_page_name', ['parts' => [
@@ -775,7 +772,7 @@ function User_view(
                             url('/admin/user/' . $user_source->id . '/goodie'),
                             icon('gift') . __('Goodie')
                         ) : '',
-                        $canEditUser ? button(
+                        $admin_user_privilege ? button(
                             url('/admin-user', ['id' => $user_source->id]),
                             icon('pencil') . __('form.edit'),
                         ) : '',
@@ -918,6 +915,7 @@ function User_view_state($admin_user_privilege, $freeloader, $user_source)
     $password_reset = PasswordReset::whereUserId($user_source->id)
         ->where('created_at', '>', $user_source->last_login_at ?: '')
         ->count();
+    $confirmation = app(Confirmation::class);
     $its_me = auth()->user() === $user_source;
     $state = [];
 
@@ -988,6 +986,13 @@ function User_view_state($admin_user_privilege, $freeloader, $user_source)
 
     if ($password_reset && $admin_user_privilege) {
         $state['password'] = __('Password reset in progress');
+    }
+
+    if ($confirmation->confirmationAvailable() && !$user_source->state->email_confirmed && $admin_user_privilege) {
+        $state['email_confirmation'] = '<span class="text-danger">'
+            . icon('envelope-exclamation')
+            . __('user.email_unconfirmed')
+            . '</span>';
     }
 
     $state = event(new DataEvent('user_view_states', ['states' => $state, 'user' => $user_source]))->data['states'];
