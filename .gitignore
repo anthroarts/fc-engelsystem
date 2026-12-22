@@ -50,3 +50,9 @@ _vimrc_local.vim
 /package-lock.json
 /yarn-error.log
 /.yarn-cache
+docker/dev/docker-compose.local.yml
+docker/dev/Dockerfile.local
+
+# Local test files
+/.local-tests/
+/.phpunit.cache/

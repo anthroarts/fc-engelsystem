@@ -9,6 +9,7 @@ use Engelsystem\Config\Config;
 use Engelsystem\Events\EventDispatcher;
 use Engelsystem\Events\OAuth2Event;
 use Engelsystem\Helpers\Authenticator;
+use Engelsystem\Http\Exceptions\HttpForbidden;
 use Engelsystem\Http\Exceptions\HttpNotFound;
 use Engelsystem\Http\Redirector;
 use Engelsystem\Http\Request;
@@ -21,6 +22,7 @@ use Illuminate\Support\Collection;
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Provider\GenericProvider;
+use League\OAuth2\Client\Provider\GenericResourceOwner;
 use League\OAuth2\Client\Provider\ResourceOwnerInterface as ResourceOwner;
 use League\OAuth2\Client\Token\AccessTokenInterface;
 use Psr\Log\LoggerInterface;
@@ -102,6 +104,9 @@ class OAuthController extends BaseController
             $this->handleOAuthError($e, $providerName);
         }
         $resourceId = $this->getId($providerName, $resourceOwner);
+        if ((!is_string($resourceId) && !is_int($resourceId)) || trim((string) $resourceId) === '') {
+            throw new HttpNotFound('oauth.provider-error');
+        }
 
         // Fetch existing oauth state
         /** @var OAuth|null $oauth */
@@ -133,7 +138,7 @@ class OAuthController extends BaseController
             throw new HttpNotFound('oauth.already-connected');
         }
 
-        $connectProvider = $this->session->get('oauth2_connect_provider');
+        $connectProvider = $this->session->remove('oauth2_link_provider');
         $this->session->remove('oauth2_connect_provider');
         // Connect user with oauth
         if (!$oauth && $user && $connectProvider && $connectProvider == $providerName) {
@@ -200,7 +205,11 @@ class OAuthController extends BaseController
 
         $this->requireProvider($providerName);
 
-        $this->session->set('oauth2_connect_provider', $providerName);
+        if (!$this->auth->user()) {
+            throw new HttpForbidden();
+        }
+
+        $this->session->set('oauth2_link_provider', $providerName);
 
         return $this->index($request);
     }
@@ -248,11 +257,13 @@ class OAuthController extends BaseController
     {
         $config = $this->config->get('oauth')[$providerName];
         if (empty($config['nested_info'])) {
-            return $resourceOwner->getId();
+            return $resourceOwner instanceof GenericResourceOwner
+                ? ($resourceOwner->toArray()[$config['id']] ?? null)
+                : $resourceOwner->getId();
         }
 
         $data = Arr::dot($resourceOwner->toArray());
-        return $data[$config['id']];
+        return $data[$config['id']] ?? null;
     }
 
     protected function requireProvider(string $provider): void
