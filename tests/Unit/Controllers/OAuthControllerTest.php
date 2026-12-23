@@ -10,6 +10,7 @@ use Engelsystem\Controllers\OAuthController;
 use Engelsystem\Events\EventDispatcher;
 use Engelsystem\Events\OAuth2Event;
 use Engelsystem\Helpers\Authenticator;
+use Engelsystem\Http\Exceptions\HttpForbidden;
 use Engelsystem\Http\Exceptions\HttpNotFound;
 use Engelsystem\Http\Redirector;
 use Engelsystem\Http\Request;
@@ -98,7 +99,7 @@ class OAuthControllerTest extends TestCase
             ->withQueryParams(['code' => 'lorem-ipsum-code', 'state' => 'some-internal-state']);
 
         $this->session->set('oauth2_state', 'some-internal-state');
-        $this->session->set('oauth2_connect_provider', 'testprovider');
+        $this->session->set('oauth2_link_provider', 'testprovider');
 
         $accessToken = $this->createMock(AccessToken::class);
         $this->setExpects($accessToken, 'getToken', null, 'test-token', $this->atLeastOnce());
@@ -161,7 +162,7 @@ class OAuthControllerTest extends TestCase
 
         // Login using provider
         $controller->index($request);
-        $this->assertFalse($this->session->has('oauth2_connect_provider'));
+        $this->assertFalse($this->session->has('oauth2_link_provider'));
         $this->assertFalse((bool) $this->otherUser->state->arrived);
 
         // Tokens updated
@@ -546,19 +547,31 @@ class OAuthControllerTest extends TestCase
     {
         $controller = $this->getMock(['index']);
         $this->setExpects($controller, 'index', null, new Response());
+        $this->setExpects($this->auth, 'user', null, $this->authenticatedUser);
 
         $request = (new Request())
             ->withAttribute('provider', 'testprovider');
 
         $controller->connect($request);
 
-        $this->assertEquals('testprovider', $this->session->get('oauth2_connect_provider'));
+        $this->assertEquals('testprovider', $this->session->get('oauth2_link_provider'));
+        $this->assertFalse($this->session->has('oauth2_connect_provider'));
 
         // Provider not found
         $request = $request->withAttribute('provider', 'notExistingProvider');
         $this->expectException(HttpNotFound::class);
 
         $controller->connect($request);
+    }
+
+    public function testConnectRequiresAuthenticatedUser(): void
+    {
+        $controller = $this->getMock(['index']);
+        $controller->expects($this->never())->method('index');
+        $this->auth->expects($this->once())->method('user')->willReturn(null);
+
+        $this->expectException(HttpForbidden::class);
+        $controller->connect((new Request())->withAttribute('provider', 'testprovider'));
     }
 
 

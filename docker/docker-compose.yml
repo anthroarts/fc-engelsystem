@@ -1,6 +1,6 @@
 services:
   es_server:
-    image: es_server
+    image: engelsystem:latest
     build:
       context: ..
       dockerfile: docker/Dockerfile
@@ -11,13 +11,14 @@ services:
       MYSQL_PASSWORD: engelsystem
       MYSQL_DATABASE: engelsystem
     ports:
-      - "5080:80"
+      - "8080:80"
     env_file: deployment.env
     networks:
       - database
       - internet
     depends_on:
-      - es_database
+      es_database:
+        condition: service_healthy
   es_database:
     image: mariadb:10.7
     environment:
@@ -30,6 +31,16 @@ services:
       - db:/var/lib/mysql
     networks:
       - database
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mariadb --host=127.0.0.1 --user="$$MYSQL_USER"
+          --password="$$MYSQL_PASSWORD" --database="$$MYSQL_DATABASE"
+          --execute='SELECT 1'
+      interval: 5s
+      timeout: 20s
+      retries: 10
 volumes:
   db: {}
 

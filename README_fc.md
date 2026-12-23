@@ -22,6 +22,43 @@ Rules of thumb:
 - Prefer new files over edits to upstream files where possible (like this README), for the
   same reason.
 
+## ConCat login
+
+Register an OAuth 2.0 authorization code client in ConCat with the exact redirect
+URI `${APP_URL}/oauth/concat`, omitting any trailing slash from `APP_URL` before
+appending the callback path. Grant the client the `pii:basic` and `con:read` scopes.
+The resource endpoint must return a stable user `id` and can provide `username`,
+`firstName` and `lastName` to prefill the registration form.
+
+Set these environment variables on the web container.
+
+| Variable | Value |
+| --- | --- |
+| `APP_URL` | Public Engelsystem HTTPS base URL, including any subpath |
+| `OAUTH_CLIENT_ID` | ConCat client ID |
+| `OAUTH_CLIENT_SECRET` | ConCat client secret, injected from the deployment secret store |
+| `OAUTH_URL_AUTHORIZE` | ConCat HTTPS authorization endpoint |
+| `OAUTH_URL_ACCESS_TOKEN` | ConCat HTTPS token endpoint |
+| `OAUTH_URL_RESOURCE` | ConCat HTTPS user information endpoint |
+| `ENABLE_PASSWORD` | Set to `false` to hide the password login fields and require ConCat authentication before guest registration |
+| `REGISTRATION_ENABLED` | Set to `true` to allow first-time ConCat registration, or `false` to pause guest registration |
+
+For the standard Compose setup, put `APP_URL` and the OAuth values in
+`docker/deployment.env`. The default ConCat provider is available only when
+`OAUTH_URL_AUTHORIZE` is set.
+
+Run `php bin/migrate` against the new database before serving requests. Keep the
+Guest group's `register` privilege so first-time ConCat users can complete the
+local registration form while registration is enabled. Users with an existing
+ConCat link can sign in while registration is paused. The web container needs
+HTTPS access to the token and user information endpoints and must preserve the
+login session across the callback.
+
+After signing in to ConCat for the first time, a volunteer completes the local
+registration form, including a contact email. Engelsystem creates a standard
+volunteer account without a local password and stores the ConCat ID for future
+logins. Registration returns the volunteer to ConCat to complete sign-in.
+
 ## Updating to the latest upstream Engelsystem
 
 The [Sync upstream](.github/workflows/sync-upstream.yml) workflow runs every Monday, and can

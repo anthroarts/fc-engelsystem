@@ -136,7 +136,7 @@ class RegistrationController extends BaseController
 
         $preselectedAngelTypes = [];
 
-        if ($this->session->has('oauth2_connect_provider')) {
+        if ($this->hasOAuthRegistration()) {
             $preselectedAngelTypes = $this->loadAngelTypesFromSessionOAuthGroups();
         }
 
@@ -191,7 +191,7 @@ class RegistrationController extends BaseController
     private function determineRegistrationDisabled(): bool
     {
         $authUser = $this->auth->user();
-        $isOAuth = $this->session->get('oauth2_connect_provider');
+        $isOAuth = $this->hasOAuthRegistration();
         $isPasswordEnabled = $this->userFactory->determineIsPasswordEnabled();
 
         return !auth()->can('register') // No registration permission
@@ -200,9 +200,18 @@ class RegistrationController extends BaseController
             || (
                 !$authUser
                 && !$this->config->get('registration_enabled')
-                && !$this->session->get('oauth2_allow_registration')
+                && !($isOAuth && $this->session->get('oauth2_allow_registration'))
             )
             // Password disabled and not oauth
             || (!$authUser && !$isPasswordEnabled && !$isOAuth);
+    }
+
+    private function hasOAuthRegistration(): bool
+    {
+        $provider = $this->session->get('oauth2_connect_provider');
+        $identifier = $this->session->get('oauth2_user_id');
+
+        return is_string($provider) && $provider !== ''
+            && is_string($identifier) && trim($identifier) !== '';
     }
 }
