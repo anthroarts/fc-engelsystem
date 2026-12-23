@@ -14,6 +14,7 @@ return [
             'name'          => 'ConCat',
             'client_id'     => env('OAUTH_CLIENT_ID', null),
             'client_secret' => env('OAUTH_CLIENT_SECRET', null),
+            'allow_registration' => true,
             'url_auth'      => $concatAuthorizeUrl,
             'url_token'     => env('OAUTH_URL_ACCESS_TOKEN', null),
             'url_info'      => env('OAUTH_URL_RESOURCE', null),
