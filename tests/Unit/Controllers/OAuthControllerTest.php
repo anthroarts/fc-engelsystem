@@ -99,7 +99,7 @@ class OAuthControllerTest extends TestCase
             ->withQueryParams(['code' => 'lorem-ipsum-code', 'state' => 'some-internal-state']);
 
         $this->session->set('oauth2_state', 'some-internal-state');
-        $this->session->set('oauth2_link_provider', 'testprovider');
+        $this->session->set('oauth2_connect_provider', 'testprovider');
 
         $accessToken = $this->createMock(AccessToken::class);
         $this->setExpects($accessToken, 'getToken', null, 'test-token', $this->atLeastOnce());
@@ -162,7 +162,7 @@ class OAuthControllerTest extends TestCase
 
         // Login using provider
         $controller->index($request);
-        $this->assertFalse($this->session->has('oauth2_link_provider'));
+        $this->assertFalse($this->session->has('oauth2_connect_provider'));
         $this->assertFalse((bool) $this->otherUser->state->arrived);
 
         // Tokens updated
@@ -554,8 +554,7 @@ class OAuthControllerTest extends TestCase
 
         $controller->connect($request);
 
-        $this->assertEquals('testprovider', $this->session->get('oauth2_link_provider'));
-        $this->assertFalse($this->session->has('oauth2_connect_provider'));
+        $this->assertEquals('testprovider', $this->session->get('oauth2_connect_provider'));
 
         // Provider not found
         $request = $request->withAttribute('provider', 'notExistingProvider');

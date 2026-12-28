@@ -22,7 +22,6 @@ use Illuminate\Support\Collection;
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Provider\GenericProvider;
-use League\OAuth2\Client\Provider\GenericResourceOwner;
 use League\OAuth2\Client\Provider\ResourceOwnerInterface as ResourceOwner;
 use League\OAuth2\Client\Token\AccessTokenInterface;
 use Psr\Log\LoggerInterface;
@@ -138,7 +137,7 @@ class OAuthController extends BaseController
             throw new HttpNotFound('oauth.already-connected');
         }
 
-        $connectProvider = $this->session->remove('oauth2_link_provider');
+        $connectProvider = $this->session->get('oauth2_connect_provider');
         $this->session->remove('oauth2_connect_provider');
         // Connect user with oauth
         if (!$oauth && $user && $connectProvider && $connectProvider == $providerName) {
@@ -209,7 +208,7 @@ class OAuthController extends BaseController
             throw new HttpForbidden();
         }
 
-        $this->session->set('oauth2_link_provider', $providerName);
+        $this->session->set('oauth2_connect_provider', $providerName);
 
         return $this->index($request);
     }
@@ -257,13 +256,11 @@ class OAuthController extends BaseController
     {
         $config = $this->config->get('oauth')[$providerName];
         if (empty($config['nested_info'])) {
-            return $resourceOwner instanceof GenericResourceOwner
-                ? ($resourceOwner->toArray()[$config['id']] ?? null)
-                : $resourceOwner->getId();
+            return $resourceOwner->getId();
         }
 
         $data = Arr::dot($resourceOwner->toArray());
-        return $data[$config['id']] ?? null;
+        return $data[$config['id']];
     }
 
     protected function requireProvider(string $provider): void
