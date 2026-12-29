@@ -102,8 +102,10 @@ msgstr ""
 "[cookie](https://github.com/cookieBerlin/engelsystem)"
 ". It was then completely rewritten and enhanced by "
 "[msquare](https://notrademark.de)"
-" (maintainer) and "
+", "
 "[MyIgel](https://myigel.name)"
+" and "
+"[Xu](https://chaos.social/@xu)"
 "."
 
 msgid "credits.contributors"
@@ -375,13 +377,13 @@ msgstr "The %s may send me e-mails (e.g., when my shifts change)."
 
 msgid "registration.email_system"
 msgstr "The %s may send me e-mails "
-"(e.g., when my shifts change, on new private messages, or when there is new news)."
+"(e.g., when my shifts change, when I receive private messages, or when news is posted)."
 
 msgid "registration.email_system.info"
 msgstr "Detailed preferences can be set in your profile."
 
 msgid "settings.profile.email_news"
-msgstr "Notify me of new news."
+msgstr "Notify me when news is posted."
 
 msgid "settings.profile.email_messages"
 msgstr "Notify me on new private messages."
@@ -739,6 +741,9 @@ msgstr "Arrived"
 msgid "user.arrive"
 msgstr "Arrive"
 
+msgid "user.email_unconfirmed"
+msgstr "E-mail address unconfirmed"
+
 msgid "user.got_goodie"
 msgstr "Got goodie"
 
@@ -927,6 +932,12 @@ msgstr "Required angels (on schedule import or copy)"
 msgid "location.map_url.info"
 msgstr "The map will be embedded on the location page as an iframe."
 
+msgid "location.schedule_guids"
+msgstr "Schedule GUIDs"
+
+msgid "location.schedule_guids.info"
+msgstr "GUIDs of the room for the schedule import, one on each line. The location will be matched by them."
+
 msgid "location.create.title"
 msgstr "Create location"
 
@@ -1058,6 +1069,9 @@ msgstr "Start"
 
 msgid "shifts.end"
 msgstr "End"
+
+msgid "shifts.search.tooltip"
+msgstr "Highlight shifts that contain the search text."
 
 msgid "user.info"
 msgstr "User info"

@@ -15,7 +15,7 @@
                     'required': true,
                     'required_icon': true,
                     'value': f.formData('location', location ? location.name : ''),
-                    'max_length': 35,
+                    'max_length': 60,
                 }) }}
 
                 {{ f.input('dect', __('general.dect'), {
@@ -32,6 +32,12 @@
                     'value': f.formData('description', location ? location.description : ''),
                     'rows': 5,
                     'info': __('form.markdown')
+                }) }}
+
+                {{ f.textarea('schedule_guids', __('location.schedule_guids'), {
+                    'value': f.formData('schedule_guids', location ? location.schedule_guids|default([])|join("\n") : ''),
+                    'info': __('location.schedule_guids.info'),
+                    'rows': 3,
                 }) }}
             </div>
 

@@ -129,8 +129,18 @@ function Shifts_free($start, $end, ?ShiftsFilter $filter = null)
 function Shifts_by_ShiftsFilter(ShiftsFilter $shiftsFilter)
 {
     $tagFilter = '';
-    if ($shiftsFilter->getTag()) {
-        $tagFilter = 'AND t.tag_id = ' . $shiftsFilter->getTag();
+    foreach ($shiftsFilter->getIncludedTags() as $tagId) {
+        $tagFilter .= ' AND (
+            EXISTS (SELECT 1 FROM `shift_tags` AS `t` WHERE `t`.`shift_id` = `shifts`.`id` AND `t`.`tag_id` = ' . $tagId . ')
+            OR EXISTS (SELECT 1 FROM `shift_type_tags` AS `t2` WHERE `t2`.`shift_type_id` = `shifts`.`shift_type_id` AND `t2`.`tag_id` = ' . $tagId . ')
+        )';
+    }
+    $excludedTags = $shiftsFilter->getExcludedTags();
+    if ($excludedTags) {
+        $tagFilter .= ' AND NOT (
+            EXISTS (SELECT 1 FROM `shift_tags` AS `t` WHERE `t`.`shift_id` = `shifts`.`id` AND `t`.`tag_id` IN (' . implode(',', $excludedTags) . '))
+            OR EXISTS (SELECT 1 FROM `shift_type_tags` AS `t2` WHERE `t2`.`shift_type_id` = `shifts`.`shift_type_id` AND `t2`.`tag_id` IN (' . implode(',', $excludedTags) . '))
+        )';
     }
 
     $sql = '
@@ -141,7 +151,6 @@ function Shifts_by_ShiftsFilter(ShiftsFilter $shiftsFilter)
         JOIN `shift_types` ON `shift_types`.`id` = `shifts`.`shift_type_id`
         JOIN `needed_angel_types` ON `needed_angel_types`.`shift_id` = `shifts`.`id`
         LEFT JOIN schedule_shift AS s on shifts.id = s.shift_id
-        LEFT JOIN shift_tags AS t on shifts.id = t.shift_id
         WHERE `shifts`.`location_id` IN (' . implode(',', $shiftsFilter->getLocations()) . ')
             AND `start` BETWEEN ? AND ?
             AND `needed_angel_types`.`angel_type_id` IN (' . implode(',', $shiftsFilter->getTypes()) . ')
@@ -158,7 +167,6 @@ function Shifts_by_ShiftsFilter(ShiftsFilter $shiftsFilter)
         JOIN `needed_angel_types` ON `needed_angel_types`.`shift_type_id`=`shifts`.`shift_type_id`
         LEFT JOIN schedule_shift AS s on shifts.id = s.shift_id
         LEFT JOIN schedules AS se on s.schedule_id = se.id
-        LEFT JOIN shift_tags AS t on shifts.id = t.shift_id
         WHERE `shifts`.`location_id` IN (' . implode(',', $shiftsFilter->getLocations()) . ')
             AND `start` BETWEEN ? AND ?
             AND `needed_angel_types`.`angel_type_id` IN (' . implode(',', $shiftsFilter->getTypes()) . ')
@@ -176,7 +184,6 @@ function Shifts_by_ShiftsFilter(ShiftsFilter $shiftsFilter)
         JOIN `needed_angel_types` ON `needed_angel_types`.`location_id`=`shifts`.`location_id`
         LEFT JOIN schedule_shift AS s on shifts.id = s.shift_id
         LEFT JOIN schedules AS se on s.schedule_id = se.id
-        LEFT JOIN shift_tags AS t on shifts.id = t.shift_id
         WHERE `shifts`.`location_id` IN (' . implode(',', $shiftsFilter->getLocations()) . ')
             AND `start` BETWEEN ? AND ?
             AND `needed_angel_types`.`angel_type_id` IN (' . implode(',', $shiftsFilter->getTypes()) . ')
@@ -205,7 +212,7 @@ function Shifts_by_ShiftsFilter(ShiftsFilter $shiftsFilter)
         $shifts[] = (new Shift())->forceFill($shift);
     }
 
-    $shifts->load(['location', 'shiftType', 'shiftEntries.angelType', 'tags']);
+    $shifts->load(['location', 'shiftType.tags', 'shiftEntries.angelType', 'tags']);
 
     return $shifts;
 }
@@ -720,7 +727,7 @@ function Shifts_by_user($userId, $include_freeloaded_comments = false)
     foreach ($shiftsData as $data) {
         $shifts[] = (new Shift())->forceFill($data);
     }
-    $shifts->load(['shiftType', 'location']);
+    $shifts->load(['tags', 'shiftType.tags', 'location']);
     $cached[$userId][$include_freeloaded_comments] = $shifts;
 
     return $shifts;
