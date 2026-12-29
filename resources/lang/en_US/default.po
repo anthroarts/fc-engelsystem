@@ -197,7 +197,7 @@ msgid "schedule.shift-type"
 msgstr "Shift type"
 
 msgid "schedule.needed-from-shift-type"
-msgstr "Load angel types from shift type (else from location)"
+msgstr "Load volunteer types from shift type (else from location)"
 
 msgid "schedule.minutes-before"
 msgstr "Add minutes before talk begins"
@@ -335,7 +335,7 @@ msgid "settings.profile.pronoun"
 msgstr "Pronoun"
 
 msgid "settings.profile.pronoun.info"
-msgstr "Will be shown on your profile page and in angel lists."
+msgstr "Will be shown on your profile page and in volunteers lists."
 
 msgid "settings.profile.firstname"
 msgstr "First name"
@@ -387,7 +387,7 @@ msgid "settings.profile.email_messages"
 msgstr "Notify me on new private messages."
 
 msgid "settings.profile.email_by_human_allowed"
-msgstr "Allow Heaven Angels to contact me by e-mail."
+msgstr "Allow group leads to contact me by e-mail."
 
 msgid "settings.profile.email_goodie"
 msgstr "To possibly receive vouchers for the next similar event, I consent "
@@ -418,7 +418,7 @@ msgid "settings.profile.shirt.link"
 msgstr "More information"
 
 msgid "settings.profile.angeltypes.info"
-msgstr "You can manage your angel types <a href=\"%s\">here</a>."
+msgstr "You can manage your volunteer types <a href=\"%s\">here</a>."
 
 msgid "profile.my_shifts"
 msgstr "My shifts"
@@ -564,22 +564,22 @@ msgid "angeltype.ifsg.own"
 msgstr "My health instruction"
 
 msgid "angeltype.ifsg.required.info.preview"
-msgstr "This angel type requires a health instruction."
+msgstr "This volunteer type requires a health instruction."
 
 msgid "angeltype.ifsg.required.info"
-msgstr "This angel type requires a health instruction. Please enter your health instruction information!"
+msgstr "This volunteer type requires a health instruction. Please enter your health instruction information!"
 
 msgid "angeltype.ifsg.required.info.here"
-msgstr "You joined an angel type which requires a health instruction. "
+msgstr "You joined an volunteer type which requires a health instruction. "
 "Please edit your health instruction information here: %s."
 
 msgid "angeltype.driving_license.required.info.here"
 msgstr ""
-"You joined an angel type which requires a driving license. "
+"You joined an volunteer type which requires a driving license. "
 "Please edit your driving license information here: %s."
 
 msgid "angeltype.driving_license.required.info.preview"
-msgstr "This angel type requires a driver's license."
+msgstr "This volunteer type requires a driver's license."
 
 msgid "ifsg.info"
 msgstr "Health instruction information"
@@ -752,7 +752,7 @@ msgid "user.reserved_goodie_by"
 msgstr "Reserved goodie by %s"
 
 msgid "user.goodie.reserved"
-msgstr "A goodie is reserved for this angel."
+msgstr "A goodie is reserved for this volunteer."
 
 msgid "user.goodie.hand_out"
 msgstr "Hand out"
@@ -767,7 +767,7 @@ msgid "message.title"
 msgstr "Messages"
 
 msgid "message.choose_angel"
-msgstr "Choose an angel"
+msgstr "Choose an volunteer"
 
 msgid "message.to_conversation"
 msgstr "To Conversation"
@@ -776,7 +776,7 @@ msgid "message.message"
 msgstr "Message"
 
 msgid "angel"
-msgstr "Angel"
+msgstr "volunteer"
 
 msgid "worklog.add"
 msgstr "Add work log"
@@ -809,10 +809,10 @@ msgid "voucher.edit"
 msgstr "Edit vouchers"
 
 msgid "voucher.eligible"
-msgstr "Angel can receive another %d vouchers."
+msgstr "volunteer can receive another %d vouchers."
 
 msgid "voucher.eligible.force"
-msgstr "Angel can receive <s>&thinsp;%d&thinsp;</s> unlimited vouchers."
+msgstr "volunteer can receive <s>&thinsp;%d&thinsp;</s> unlimited vouchers."
 
 msgid "voucher.count"
 msgstr "Number of vouchers handed out"
@@ -824,7 +824,7 @@ msgid "user.state.vouchers.force"
 msgstr "<s>&thinsp;%d&thinsp;</s> unlimited"
 
 msgid "angeltype.angeltypes"
-msgstr "Angel types"
+msgstr "volunteer types"
 
 msgid "angeltype.about"
 msgstr "Team/Task description"
@@ -837,19 +837,19 @@ msgid "angeltype.restricted"
 msgstr "Requires introduction"
 
 msgid "angeltype.restricted.info"
-msgstr "Angel types that require introduction can only be joined by Angels "
+msgstr "volunteer types that require introduction can only be joined by volunteers "
 "after being enabled by a supporter (double opt-in)."
 
 msgid "angeltype.restricted.hint"
-msgstr "This angel type requires attendance at an introduction meeting. "
+msgstr "This volunteer type requires attendance at an introduction meeting. "
 "You might find additional information in the description."
 
 msgid "angeltype.can_change_later"
 msgstr "You can change your selection later in the settings."
 
 msgid "angeltype.shift.self_signup.info"
-msgstr "Angel types with shift self-signup enabled allow Angels to sign up for their own shifts. "
-"If shift self-signup is disabled, only supporters and admins can assign Angels to shifts for these angel types."
+msgstr "Volunteer types with shift self-signup enabled allow volunteers to sign up for their own shifts. "
+"If shift self-signup is disabled, only supporters and admins can assign Volunteers to shifts for these volunteer types."
 
 msgid "shift.self_signup"
 msgstr "Shift self-signup"
@@ -861,11 +861,11 @@ msgid "angeltype.hide_on_shift_view"
 msgstr "Hide on shift view"
 
 msgid "angeltype.hide_on_shift_view.info"
-msgstr "If checked, only admins and members of the angel type "
-"can see the filter option for this angel type on the shifts page."
+msgstr "If checked, only admins and members of the volunteer type "
+"can see the filter option for this volunteer type on the shifts page."
 
 msgid "angeltype.qr"
-msgstr "Join angel type \"%s\" QR code"
+msgstr "Join volunteer type \"%s\" QR code"
 
 msgid "angeltype.qr.expires"
 msgstr "Expires %c"
@@ -898,13 +898,13 @@ msgid "angeltype.join"
 msgstr "Join"
 
 msgid "angeltype.delete.title"
-msgstr "Delete angel type \"%s\""
+msgstr "Delete volunteer type \"%s\""
 
 msgid "angeltype.create.title"
-msgstr "Create angel type"
+msgstr "Create volunteer type"
 
 msgid "angeltype.edit.title"
-msgstr "Edit angel type"
+msgstr "Edit volunteer type"
 
 msgid "angeltype.contact"
 msgstr "Contact"
@@ -922,7 +922,7 @@ msgid "location.map_url"
 msgstr "Map"
 
 msgid "location.required_angels"
-msgstr "Required angels (on schedule import or copy)"
+msgstr "Required volunteers (on schedule import or copy)"
 
 msgid "location.map_url.info"
 msgstr "The map will be embedded on the location page as an iframe."
@@ -949,7 +949,7 @@ msgid "shifttype.delete.title"
 msgstr "Delete shift type \"%s\""
 
 msgid "shifttype.required_angels"
-msgstr "Required angels (on schedule import or copy)"
+msgstr "Required volunteers (on schedule import or copy)"
 
 msgid "shifttype.edit.signup_advance_hours"
 msgstr "Self signup advance hours"
@@ -964,7 +964,7 @@ msgid "dashboard.day"
 msgstr "Day"
 
 msgid "registration.title"
-msgstr "Angel registration"
+msgstr "Volunteer registration"
 
 msgid "registration.login_data"
 msgstr "Login data"
@@ -1065,7 +1065,7 @@ msgstr "User info"
 msgid "user.info.hint"
 msgstr ""
 "Is displayed for shift coordinators and admins in the user view. "
-"If an Angel is not marked as arrived, a user info removes the not-arrived notification in the Angel's system menu."
+"If an Volunteer is not marked as arrived, a user info removes the not-arrived notification in the Angel's system menu."
 
 msgid "user_info.not_arrived_hint"
 msgstr "If you want to sign up for shifts, feel free to drop by Heaven."
@@ -1133,7 +1133,7 @@ msgid "general.shift"
 msgstr "Shift"
 
 msgid "shift.angeltype_source"
-msgstr "Needed angels from: %s"
+msgstr "Needed volunteers from: %s"
 
 msgid "shift.angeltype_source.shift_type"
 msgstr "Schedule %s via shift type %s"
@@ -1190,7 +1190,7 @@ msgid "login.cookies"
 msgstr "Please note: You have to activate cookies!"
 
 msgid "general.angel"
-msgstr "Angel"
+msgstr "Volunteer"
 
 msgid "title.date"
 msgstr "Date"
@@ -1255,7 +1255,7 @@ msgid "admin_shifts.no_shifttypes"
 msgstr "No shift type has been created yet. Shifts cannot be created without one."
 
 msgid "admin_shifts.no_angeltypes"
-msgstr "No angel type has been created yet. Shifts cannot be created without one."
+msgstr "No volunteer type has been created yet. Shifts cannot be created without one."
 
 msgid "shift.sign_out.hint"
 msgstr "You can sign yourself out up to %s hours before the start of the shift. "
@@ -1275,13 +1275,13 @@ msgstr "You were not present for at least %s shifts. Therefore, shift registrati
 
 msgid "freeload.freeloaded.info.goodie"
 msgstr ""
-"If an Angel was not present for a shift, double the shift length is deducted from the %s. "
-"If %s shifts are freeloaded, shift registration is blocked for the Angel."
+"If an volunteer was not present for a shift, double the shift length is deducted from the %s. "
+"If %s shifts are freeloaded, shift registration is blocked for the Volunteer."
 
 msgid "freeload.freeloaded.info"
 msgstr ""
-"The Angel was not present for a shift. "
-"If %s shifts are freeloaded, shift registration is blocked for the Angel."
+"The volunteer was not present for a shift. "
+"If %s shifts are freeloaded, shift registration is blocked for the Volunteer."
 
 msgid "config.config"
 msgstr "Config"
