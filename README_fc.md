@@ -22,6 +22,40 @@ Rules of thumb:
 - Prefer new files over edits to upstream files where possible (like this README), for the
   same reason.
 
+## ConCat login
+
+Register an OAuth 2.0 authorization code client in ConCat with the exact redirect
+URI `${APP_URL}/oauth/concat`, omitting any trailing slash from `APP_URL` before
+appending the callback path. Grant the client the `pii:basic` and `con:read` scopes.
+The resource endpoint must return a stable user `id` and can provide `username`,
+`firstName` and `lastName` to prefill the registration form. First and last names
+are only used when `enable_full_name` is enabled (off by default).
+
+Set these environment variables on the web container.
+
+| Variable | Value |
+| --- | --- |
+| `APP_URL` | Public Engelsystem HTTPS base URL, including any subpath |
+| `OAUTH_CLIENT_ID` | ConCat client ID |
+| `OAUTH_CLIENT_SECRET` | ConCat client secret, injected from the deployment secret store |
+| `OAUTH_URL_AUTHORIZE` | ConCat HTTPS authorization endpoint |
+| `OAUTH_URL_ACCESS_TOKEN` | ConCat HTTPS token endpoint |
+| `OAUTH_URL_RESOURCE` | ConCat HTTPS user information endpoint |
+| `ENABLE_PASSWORD` | Optional. Set to `false` to hide the password login fields and require ConCat authentication before guest registration. Leave unset to control this in the admin UI. |
+| `REGISTRATION_ENABLED` | Optional. `false` turns off the regular registration form. First-time ConCat users can still register. Leave unset to control this in the admin UI. |
+
+Setting either `ENABLE_PASSWORD` or `REGISTRATION_ENABLED` as an environment
+variable locks the corresponding field in the admin UI.
+
+For the standard Compose setup, put `APP_URL` and the OAuth values in
+`docker/deployment.env`. The default ConCat provider is available only when
+`OAUTH_URL_AUTHORIZE` is set.
+
+Keep the Guest group's `register` privilege. First-time ConCat users need it to
+complete the local registration form. Their account has no local password and is
+linked to their ConCat ID. Link an admin account to ConCat before setting
+`ENABLE_PASSWORD=false`, which hides the password form.
+
 ## Updating to the latest upstream Engelsystem
 
 The [Sync upstream](.github/workflows/sync-upstream.yml) workflow runs every Monday, and can

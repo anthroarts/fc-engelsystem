@@ -113,6 +113,7 @@ final class RegistrationControllerTest extends ApplicationFeatureTestCase
         SignUpConfig::setMinimumConfig($this->config);
         $angelTypes = $this->createAngelTypes();
         $this->session->set('oauth2_connect_provider', 'test_oauth_provider');
+        $this->session->set('oauth2_user_id', 'test_oauth_user');
         $this->session->set('oauth2_groups', [$angelTypes[1]->name]);
         $this->oauth
             ->method('getSsoTeams')

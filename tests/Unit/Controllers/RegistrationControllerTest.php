@@ -231,6 +231,20 @@ final class RegistrationControllerTest extends ControllerTestCase
         );
     }
 
+    public function testPasswordlessRegistrationRequiresVerifiedOAuthIdentity(): void
+    {
+        $this->config->set('registration_enabled', true);
+        $this->authenticator->method('can')->with('register')->willReturn(true);
+        $this->userFactory->method('determineIsPasswordEnabled')->willReturn(false);
+        $this->session->set('oauth2_connect_provider', 'testprovider');
+
+        $this->userFactory->expects($this->never())->method('createFromData');
+        $this->response->expects($this->exactly(2))->method('redirectTo')->with('http://localhost/', 302);
+
+        $this->subject->view();
+        $this->subject->save($this->request);
+    }
+
     private function setPasswordRegistrationEnabledConfig(): void
     {
         $this->config->set('registration_enabled', true);

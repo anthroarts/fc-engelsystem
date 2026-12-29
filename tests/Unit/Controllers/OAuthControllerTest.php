@@ -10,6 +10,7 @@ use Engelsystem\Controllers\OAuthController;
 use Engelsystem\Events\EventDispatcher;
 use Engelsystem\Events\OAuth2Event;
 use Engelsystem\Helpers\Authenticator;
+use Engelsystem\Http\Exceptions\HttpForbidden;
 use Engelsystem\Http\Exceptions\HttpNotFound;
 use Engelsystem\Http\Redirector;
 use Engelsystem\Http\Request;
@@ -546,6 +547,7 @@ class OAuthControllerTest extends TestCase
     {
         $controller = $this->getMock(['index']);
         $this->setExpects($controller, 'index', null, new Response());
+        $this->setExpects($this->auth, 'user', null, $this->authenticatedUser);
 
         $request = (new Request())
             ->withAttribute('provider', 'testprovider');
@@ -559,6 +561,16 @@ class OAuthControllerTest extends TestCase
         $this->expectException(HttpNotFound::class);
 
         $controller->connect($request);
+    }
+
+    public function testConnectRequiresAuthenticatedUser(): void
+    {
+        $controller = $this->getMock(['index']);
+        $controller->expects($this->never())->method('index');
+        $this->auth->expects($this->once())->method('user')->willReturn(null);
+
+        $this->expectException(HttpForbidden::class);
+        $controller->connect((new Request())->withAttribute('provider', 'testprovider'));
     }
 
 

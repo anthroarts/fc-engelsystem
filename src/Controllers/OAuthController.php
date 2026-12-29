@@ -9,6 +9,7 @@ use Engelsystem\Config\Config;
 use Engelsystem\Events\EventDispatcher;
 use Engelsystem\Events\OAuth2Event;
 use Engelsystem\Helpers\Authenticator;
+use Engelsystem\Http\Exceptions\HttpForbidden;
 use Engelsystem\Http\Exceptions\HttpNotFound;
 use Engelsystem\Http\Redirector;
 use Engelsystem\Http\Request;
@@ -102,6 +103,9 @@ class OAuthController extends BaseController
             $this->handleOAuthError($e, $providerName);
         }
         $resourceId = $this->getId($providerName, $resourceOwner);
+        if ((!is_string($resourceId) && !is_int($resourceId)) || trim((string) $resourceId) === '') {
+            throw new HttpNotFound('oauth.provider-error');
+        }
 
         // Fetch existing oauth state
         /** @var OAuth|null $oauth */
@@ -199,6 +203,10 @@ class OAuthController extends BaseController
         $providerName = $request->getAttribute('provider');
 
         $this->requireProvider($providerName);
+
+        if (!$this->auth->user()) {
+            throw new HttpForbidden();
+        }
 
         $this->session->set('oauth2_connect_provider', $providerName);
 
