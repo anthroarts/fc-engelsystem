@@ -776,7 +776,7 @@ msgid "message.message"
 msgstr "Message"
 
 msgid "angel"
-msgstr "volunteer"
+msgstr "Volunteer"
 
 msgid "worklog.add"
 msgstr "Add work log"
@@ -809,10 +809,10 @@ msgid "voucher.edit"
 msgstr "Edit vouchers"
 
 msgid "voucher.eligible"
-msgstr "volunteer can receive another %d vouchers."
+msgstr "Volunteer can receive another %d vouchers."
 
 msgid "voucher.eligible.force"
-msgstr "volunteer can receive <s>&thinsp;%d&thinsp;</s> unlimited vouchers."
+msgstr "Volunteer can receive <s>&thinsp;%d&thinsp;</s> unlimited vouchers."
 
 msgid "voucher.count"
 msgstr "Number of vouchers handed out"
@@ -824,7 +824,7 @@ msgid "user.state.vouchers.force"
 msgstr "<s>&thinsp;%d&thinsp;</s> unlimited"
 
 msgid "angeltype.angeltypes"
-msgstr "volunteer types"
+msgstr "Volunteer types"
 
 msgid "angeltype.about"
 msgstr "Team/Task description"
@@ -849,7 +849,7 @@ msgstr "You can change your selection later in the settings."
 
 msgid "angeltype.shift.self_signup.info"
 msgstr "Volunteer types with shift self-signup enabled allow volunteers to sign up for their own shifts. "
-"If shift self-signup is disabled, only supporters and admins can assign Volunteers to shifts for these volunteer types."
+"If shift self-signup is disabled, only supporters and admins can assign volunteers to shifts for these volunteer types."
 
 msgid "shift.self_signup"
 msgstr "Shift self-signup"
